@@ -18,7 +18,7 @@ export function renderAllModals() {
                     </div>
 
                     <div class="form-group">
-                        <label>Kondisi Fisik Aset Saat Ini *</label>
+                        <label>Kondisi Fisik Aset *</label>
                         <div class="condition-grid">
                             <label class="radio-card"><input type="radio" name="verify-condition" value="Baik" checked><span>Baik</span></label>
                             <label class="radio-card"><input type="radio" name="verify-condition" value="Rusak Ringan"><span>Rusak Ringan</span></label>
@@ -27,20 +27,31 @@ export function renderAllModals() {
                         </div>
                     </div>
 
+                    <div class="form-group">
+                        <label>Catatan (Status Operasional) *</label>
+                        <div class="note-grid">
+                            <label class="note-radio"><input type="radio" name="verify-note-status" value="In Use" checked><span>In Use</span></label>
+                            <label class="note-radio"><input type="radio" name="verify-note-status" value="Usable"><span>Usable</span></label>
+                            <label class="note-radio"><input type="radio" name="verify-note-status" value="Out of Service"><span>Out of Service</span></label>
+                        </div>
+                    </div>
+
+                    <!-- Di dalam MODAL 1 (modal-verify) -->
+                    <!-- Di dalam MODAL 1 (modal-verify) -->
                     <div class="form-row-2">
                         <div class="form-group">
                             <label for="verify-actual-location">Lokasi Aktual *</label>
-                            <input type="text" id="verify-actual-location" class="input-control" value="Ruang IT & Pengembangan" required>
+                            <input type="text" id="verify-actual-location" class="input-control" required>
                         </div>
                         <div class="form-group">
-                            <label for="verify-pic">PIC / Pengguna</label>
-                            <input type="text" id="verify-pic" class="input-control" value="Budi Santoso">
+                            <label for="verify-pic">PIC / Pengguna *</label>
+                            <input type="text" id="verify-pic" class="input-control" placeholder="Wajib isi nama PIC" required>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label for="verify-notes">Catatan Audit (Opsional)</label>
-                        <input type="text" id="verify-notes" class="input-control" placeholder="Contoh: Charger lengkap, stiker terpasang baik">
+                        <label for="verify-notes">Keterangan Tambahan (Opsional)</label>
+                        <input type="text" id="verify-notes" class="input-control" placeholder="Misal: Tersimpan di dus gudang / Charger lengkap">
                     </div>
 
                     <div class="modal-footer">
@@ -85,6 +96,14 @@ export function renderAllModals() {
                                 <option value="Rusak Ringan">Rusak Ringan</option>
                                 <option value="Rusak Berat">Rusak Berat</option>
                             </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Catatan (Status Operasional)</label>
+                        <div class="note-grid">
+                            <label class="note-radio"><input type="radio" name="new-note-status" value="In Use" checked><span>In Use</span></label>
+                            <label class="note-radio"><input type="radio" name="new-note-status" value="Usable"><span>Usable</span></label>
+                            <label class="note-radio"><input type="radio" name="new-note-status" value="Out of Service"><span>Out of Service</span></label>
                         </div>
                     </div>
                     <div class="form-row-2">
@@ -152,7 +171,7 @@ export function renderAllModals() {
                 <div class="modal-body" style="text-align: center; padding: 1.5rem;">
                     <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.35rem;">Reset Sesi Stock Opname?</h3>
                     <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 1rem;">
-                        Semua status verifikasi dan kondisi hasil audit akan dikembalikan ke <strong>Belum Opname</strong>. Master data aset tetap aman.
+                        Semua status verifikasi dan catatan hasil opname akan dikembalikan ke <strong>Belum Opname</strong>. Master data aset tetap aman.
                     </p>
                     <div style="display: flex; gap: 0.5rem;">
                         <button type="button" class="btn btn-secondary" style="flex: 1;" data-close-modal="modal-confirm-reset">Batal</button>

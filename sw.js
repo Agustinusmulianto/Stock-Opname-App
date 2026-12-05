@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aset-opname-pro-v1';
+const CACHE_NAME = 'aset-opname-pro-v2';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
@@ -18,7 +18,10 @@ const ASSETS_TO_CACHE = [
     './js/components/StatsDashboard.js',
     './js/components/ScannerPanel.js',
     './js/components/AssetTable.js',
-    './js/components/Modals.js'
+    './js/components/Modals.js',
+    './js/components/MobileNav.js',
+    './js/actions.js',
+    './js/state.js',
 ];
 
 self.addEventListener('install', (event) => {
