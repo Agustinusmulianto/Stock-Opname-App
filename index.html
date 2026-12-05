@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AsetOpnamePro - Sistem Inventarisasi & Stock Opname</title>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="stylesheet" href="./assets/css/main.css">
+    <link rel="stylesheet" href="./assets/css/scanner.css">
+</head>
+<body>
+    <!-- Container Notifikasi Toast -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Root Utama SPA -->
+    <div id="app"></div>
+
+    <!-- Root Khusus Modal Dialog -->
+    <div id="modal-root"></div>
+
+    <!-- Library Lokal (Tanpa CDN) -->
+    <script src="./libs/html5-qrcode.min.js"></script>
+    <script src="./libs/xlsx.full.min.js"></script>
+
+    <!-- Entry Point SPA ES Module -->
+    <script type="module" src="./js/main.js"></script>
+</body>
+</html>
