@@ -33,6 +33,10 @@ import {
     showToast
 } from './state.js';
 import {
+    populateCloudModal,
+    pullDataFromCloud,
+    submitCloudSettingsForm,
+    disconnectCloud,
     handleScannedCode,
     submitVerificationForm,
     submitNewAssetForm,
@@ -54,6 +58,8 @@ async function bootstrapApp() {
     try {
         await initDatabase();
         await refreshAppState();
+        // Otomatis tarik data terbaru dari Google Sheets jika Cloud sudah terhubung
+        await pullDataFromCloud(true);
     } catch (err) {
         showToast('Gagal memuat database lokal IndexedDB.', 'error');
         console.error(err);
@@ -78,7 +84,7 @@ function mountShellUI() {
 }
 
 function bindEvents() {
-    // 1. Delegasi Klik Global (Modal, Tab HP, Pagination, Scroll Top)
+    // 1. Delegasi Klik Global
     document.addEventListener('click', async (e) => {
         if (e.target.closest('#brand-scroll-top')) {
             e.preventDefault();
@@ -97,6 +103,8 @@ function bindEvents() {
                 const addForm = document.getElementById('add-asset-form');
                 addForm.reset();
                 addForm.dataset.unregistered = 'false';
+            } else if (id === 'modal-cloud-settings') {
+                populateCloudModal();
             }
             openModal(id);
             return;
@@ -114,21 +122,6 @@ function bindEvents() {
             return;
         }
 
-        // Otomatisasi saat auditor memilih kondisi "Hilang" atau "Rusak Berat"
-        document.querySelectorAll('input[name="verify-condition"]').forEach(radio => {
-            radio.addEventListener('change', (e) => {
-                const val = e.target.value;
-                const locInput = document.getElementById('verify-actual-location');
-                const oosRadio = document.querySelector('input[name="verify-note-status"][value="Out of Service"]');
-
-                if (val === 'Hilang') {
-                    if (oosRadio) oosRadio.checked = true;
-                    locInput.value = 'Tidak Ditemukan (Hilang)';
-                } else if (val === 'Rusak Berat') {
-                    if (oosRadio) oosRadio.checked = true;
-                }
-            });
-        });
         const tabBtn = e.target.closest('[data-mobile-tab]');
         if (tabBtn) {
             const tab = tabBtn.dataset.mobileTab;
@@ -154,7 +147,21 @@ function bindEvents() {
         }
     });
 
-    // 2. Kontrol Kamera
+    // 2. Pengaturan Google Sheets Cloud
+    document.getElementById('cloud-settings-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await submitCloudSettingsForm();
+    });
+
+    document.getElementById('btn-cloud-pull').addEventListener('click', async () => {
+        await pullDataFromCloud(false);
+    });
+
+    document.getElementById('btn-cloud-disconnect').addEventListener('click', () => {
+        disconnectCloud();
+    });
+
+    // 3. Kontrol Kamera
     document.getElementById('btn-start-camera').addEventListener('click', () => {
         startCameraScanner({
             onCodeDetected: handleScannedCode,
@@ -181,14 +188,51 @@ function bindEvents() {
         document.getElementById('scanner-laser').classList.add('hidden');
     });
 
-    // 3. Form Submit (Manual Scan, Verifikasi, Tambah Aset)
+    // 4. Sinkronisasi Otomatis Kondisi Fisik <-> Lokasi & Catatan (Anti Miss-Click)
+    document.querySelectorAll('input[name="verify-note-status"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            if (e.target.value !== 'Out of Service') {
+                document.getElementById('verify-form').dataset.prevNote = e.target.value;
+            }
+        });
+    });
+
+    document.querySelectorAll('input[name="verify-condition"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            const val = e.target.value;
+            const form = document.getElementById('verify-form');
+            const locInput = document.getElementById('verify-actual-location');
+            const oosRadio = document.querySelector('input[name="verify-note-status"][value="Out of Service"]');
+
+            if (val === 'Hilang') {
+                if (locInput.value.trim() && locInput.value !== 'Tidak Ditemukan (Hilang)') {
+                    locInput.dataset.prevLocation = locInput.value.trim();
+                }
+                locInput.value = 'Tidak Ditemukan (Hilang)';
+                if (oosRadio) oosRadio.checked = true;
+            } else if (val === 'Rusak Berat') {
+                if (locInput.value === 'Tidak Ditemukan (Hilang)' && locInput.dataset.prevLocation) {
+                    locInput.value = locInput.dataset.prevLocation;
+                }
+                if (oosRadio) oosRadio.checked = true;
+            } else {
+                if (locInput.value === 'Tidak Ditemukan (Hilang)' && locInput.dataset.prevLocation) {
+                    locInput.value = locInput.dataset.prevLocation;
+                }
+                const prevNote = form.dataset.prevNote || 'In Use';
+                const restoreNoteRadio = document.querySelector(`input[name="verify-note-status"][value="${prevNote}"]`);
+                if (restoreNoteRadio) restoreNoteRadio.checked = true;
+            }
+        });
+    });
+
+    // 5. Form Submit (Manual Scan, Verifikasi, Tambah Aset)
     document.getElementById('manual-scan-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const input = document.getElementById('manual-code-input');
         await handleScannedCode(input.value);
         input.value = '';
     });
-
 
     document.getElementById('btn-simulate-scan').addEventListener('click', () => {
         const sample = appState.assets.length > 0 ? appState.assets[0].code : '320.22.11.0121';
@@ -205,7 +249,7 @@ function bindEvents() {
         await submitNewAssetForm(e.target);
     });
 
-    // 4. Filter, Excel, & Reset
+    // 6. Filter, Excel, & Reset
     ['search-input', 'filter-status', 'filter-condition'].forEach(id => {
         const eventType = id === 'search-input' ? 'input' : 'change';
         document.getElementById(id).addEventListener(eventType, () => {

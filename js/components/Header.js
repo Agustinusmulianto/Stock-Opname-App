@@ -1,4 +1,6 @@
-import { APP_INFO } from '../config.js';
+import {
+    APP_INFO
+} from '../config.js';
 
 export function renderHeader() {
     return `
@@ -20,6 +22,12 @@ export function renderHeader() {
                 </a>
 
                 <div class="header-actions">
+                <button type="button" data-open-modal="modal-cloud-settings" class="btn btn-secondary" title="Pengaturan Google Sheets">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+                        </svg>
+                        <span>Cloud</span>
+                    </button>
                     <button type="button" id="btn-export-excel" class="btn btn-emerald">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>

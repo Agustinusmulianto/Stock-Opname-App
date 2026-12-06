@@ -1,5 +1,5 @@
 export function renderAllModals() {
-    return `
+  return `
         <!-- MODAL 1: KONFIRMASI STOCK OPNAME -->
         <div id="modal-verify" class="modal-backdrop hidden">
             <div class="modal-box">
@@ -135,7 +135,7 @@ export function renderAllModals() {
                     <div style="background: var(--primary-soft); border: 1px solid var(--primary-border); padding: 0.75rem; border-radius: var(--radius-md); font-size: 0.75rem; color: #1e3a8a;">
                         <p style="font-weight: 700; margin-bottom: 0.35rem;">Format Kolom Header yang Didukung:</p>
                         <code style="display: block; background: #fff; padding: 0.45rem; border-radius: 0.375rem; font-family: var(--font-mono); color: var(--text-primary);">
-                            Kode Aset | Nama Aset | Kategori | Lokasi Awal | PIC
+                            No | Kode Aset | Nama Aset | Kategori | Status Opname | Kondisi Fisik | Catatan | Lokasi Terdaftar | Lokasi Aktual | PIC / Pengguna | Waktu Verifikasi | Keterangan Asal | Keterangan Tambahan
                         </code>
                         <div style="margin-top: 0.5rem;">
                             <button type="button" id="btn-download-template" class="btn btn-outline-primary">
@@ -178,6 +178,45 @@ export function renderAllModals() {
                         <button type="button" id="btn-confirm-reset" class="btn btn-primary" style="flex: 1; background: var(--rose);">Ya, Reset</button>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- MODAL 5: PENGATURAN GOOGLE SHEETS CLOUD -->
+        <div id="modal-cloud-settings" class="modal-backdrop hidden">
+            <div class="modal-box">
+                <div class="modal-header dark">
+                    <h3>Pengaturan Google Sheets Cloud</h3>
+                    <button type="button" class="modal-close" data-close-modal="modal-cloud-settings">&times;</button>
+                </div>
+                <form id="cloud-settings-form" class="modal-body">
+                    <div style="background: var(--primary-soft); border: 1px solid var(--primary-border); padding: 0.7rem; border-radius: var(--radius-md); font-size: 0.74rem; color: #1e3a8a;">
+                        URL Web App dan PIN Rahasia hanya disimpan di browser perangkat ini (<strong>localStorage</strong>) dan tidak ikut tersimpan ke GitHub.
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cloud-webapp-url">URL Web App Google Apps Script *</label>
+                        <input type="url" id="cloud-webapp-url" class="input-control font-mono" placeholder="https://script.google.com/macros/s/.../exec" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cloud-secret-token">PIN / Secret Token *</label>
+                        <input type="password" id="cloud-secret-token" class="input-control font-mono" placeholder="Masukkan PIN rahasia (misal: opname2026)" required>
+                    </div>
+
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; padding-top: 0.25rem;">
+                        <button type="button" id="btn-cloud-pull" class="btn btn-outline-primary" style="flex: 1;">
+                            Tarik Data dari Sheets
+                        </button>
+                        <button type="button" id="btn-cloud-disconnect" class="btn btn-outline-rose">
+                            Putuskan Cloud
+                        </button>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-close-modal="modal-cloud-settings">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan & Hubungkan</button>
+                    </div>
+                </form>
             </div>
         </div>
     `;
