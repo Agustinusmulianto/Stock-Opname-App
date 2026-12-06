@@ -13,13 +13,6 @@ import {
 } from "./excelHandler.js";
 import { playBeep } from "./audio.js";
 import {
-  appState,
-  refreshAppState,
-  openModal,
-  closeModal,
-  showToast,
-} from "./state.js";
-import {
   getCloudConfig,
   saveCloudConfig,
   clearCloudConfig,
@@ -28,6 +21,13 @@ import {
   syncBulkAssetsToCloud,
   syncResetToCloud,
 } from "./cloudSync.js";
+import {
+  appState,
+  refreshAppState,
+  openModal,
+  closeModal,
+  showToast,
+} from "./state.js";
 
 function getClock() {
   return new Date().toLocaleTimeString("id-ID", {

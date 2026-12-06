@@ -48,7 +48,16 @@ export function renderAssetTableContainer() {
 
             <!-- 3. PAGINATION FOOTER -->
             <div class="pagination-bar" id="pagination-bar">
-                <span id="pagination-info">Menampilkan 0 dari 0 aset</span>
+                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                    <span id="pagination-info">Menampilkan 0 dari 0 aset</span>
+                    <select id="items-per-page-select" class="select-control" style="width: auto; padding: 0.25rem 0.5rem; font-size: 0.72rem;" title="Jumlah data per halaman">
+                        <option value="10">10 / hal</option>
+                        <option value="15" selected>15 / hal</option>
+                        <option value="25">25 / hal</option>
+                        <option value="50">50 / hal</option>
+                        <option value="100">100 / hal</option>
+                    </select>
+                </div>
                 <div class="pagination-controls">
                     <button type="button" id="btn-prev-page" class="btn btn-secondary" style="padding: 0.35rem 0.65rem;">&laquo; Prev</button>
                     <span id="pagination-page-label" style="font-weight: 600; padding: 0 0.35rem;">Hal 1 / 1</span>
@@ -87,22 +96,46 @@ export function renderAdaptiveAssetItems(paginatedAssets) {
     tableHTML += `
             <tr class="${isVerified ? "verified-row" : ""}">
                 <td>
-                    <div><span class="code-pill">${esc(asset.code)}</span>${unregBadge}</div>
-                    <div style="font-weight: 600; margin-top: 0.25rem;">${esc(asset.name)}</div>
-                    <div style="font-size: 0.7rem; color: var(--text-muted);">${esc(asset.category)}</div>
+                    <div><span class="code-pill">${esc(
+                      asset.code
+                    )}</span>${unregBadge}</div>
+                    <div style="font-weight: 600; margin-top: 0.25rem;">${esc(
+                      asset.name
+                    )}</div>
+                    <div style="font-size: 0.7rem; color: var(--text-muted);">${esc(
+                      asset.category
+                    )}</div>
                 </td>
                 <td>
-                    <div style="font-weight: 500;">${esc(asset.actualLocation)}</div>
-                    <div style="font-size: 0.72rem; color: var(--text-secondary);">PIC: ${esc(asset.pic || "-")}</div>
-                    ${asset.notes ? `<div style="font-size: 0.7rem; color: var(--text-muted); font-style: italic;">"${esc(asset.notes)}"</div>` : ""}
+                    <div style="font-weight: 500;">${esc(
+                      asset.actualLocation
+                    )}</div>
+                    <div style="font-size: 0.72rem; color: var(--text-secondary);">PIC: ${esc(
+                      asset.pic || "-"
+                    )}</div>
+                    ${
+                      asset.notes
+                        ? `<div style="font-size: 0.7rem; color: var(--text-muted); font-style: italic;">"${esc(
+                            asset.notes
+                          )}"</div>`
+                        : ""
+                    }
                 </td>
                 <td>
                     <div style="margin-bottom:0.25rem;">${statusText}</div>
                     <div style="display:flex; flex-wrap:wrap; gap:0.25rem;">${condBadge} ${noteBadge}</div>
-                    ${asset.scannedAt ? `<div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 0.2rem;">${esc(asset.scannedAt)}</div>` : ""}
+                    ${
+                      asset.scannedAt
+                        ? `<div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 0.2rem;">${esc(
+                            asset.scannedAt
+                          )}</div>`
+                        : ""
+                    }
                 </td>
                 <td style="text-align: right;">
-                    <button type="button" data-verify-code="${esc(asset.code)}" class="btn btn-outline-primary">${actionLabel}</button>
+                    <button type="button" data-verify-code="${esc(
+                      asset.code
+                    )}" class="btn btn-outline-primary">${actionLabel}</button>
                 </td>
             </tr>
         `;
@@ -111,20 +144,32 @@ export function renderAdaptiveAssetItems(paginatedAssets) {
     cardsHTML += `
             <div class="mobile-asset-card ${isVerified ? "verified" : ""}">
                 <div class="mac-top">
-                    <div><span class="code-pill">${esc(asset.code)}</span>${unregBadge}</div>
+                    <div><span class="code-pill">${esc(
+                      asset.code
+                    )}</span>${unregBadge}</div>
                     ${statusText}
                 </div>
                 <div class="mac-title">${esc(asset.name)}</div>
                 <div class="mac-meta">
-                    <span>📍 ${esc(asset.actualLocation)} • 👤 ${esc(asset.pic || "-")}</span>
-                    ${asset.notes ? `<span style="font-style:italic; color:var(--text-muted);">Ket: "${esc(asset.notes)}"</span>` : ""}
+                    <span>📍 ${esc(asset.actualLocation)} • 👤 ${esc(
+      asset.pic || "-"
+    )}</span>
+                    ${
+                      asset.notes
+                        ? `<span style="font-style:italic; color:var(--text-muted);">Ket: "${esc(
+                            asset.notes
+                          )}"</span>`
+                        : ""
+                    }
                 </div>
                 <div class="mac-footer">
                     <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.35rem;">
                         ${condBadge}
                         ${noteBadge}
                     </div>
-                    <button type="button" data-verify-code="${esc(asset.code)}" class="btn btn-outline-primary">${actionLabel}</button>
+                    <button type="button" data-verify-code="${esc(
+                      asset.code
+                    )}" class="btn btn-outline-primary">${actionLabel}</button>
                 </div>
             </div>
         `;
@@ -152,7 +197,9 @@ function getNoteStatusBadge(noteStatus) {
     Usable: "badge-usable",
     "Out of Service": "badge-oos",
   };
-  return `<span class="badge ${map[noteStatus] || ""}">${esc(noteStatus)}</span>`;
+  return `<span class="badge ${map[noteStatus] || ""}">${esc(
+    noteStatus
+  )}</span>`;
 }
 
 function esc(str) {
