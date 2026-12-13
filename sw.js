@@ -1,4 +1,4 @@
-const CACHE_NAME = "aset-opname-pro-v11";
+const CACHE_NAME = "aset-opname-pro-v12";
 
 const ASSETS_TO_CACHE = [
   "./",
