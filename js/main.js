@@ -4,6 +4,7 @@ import { renderScannerPanel } from "./components/ScannerPanel.js";
 import { renderAssetTableContainer } from "./components/AssetTable.js";
 import { renderAllModals } from "./components/Modals.js";
 import { renderMobileBottomNav } from "./components/MobileNav.js";
+import { renderLoginView } from "./components/LoginView.js";
 import { initDatabase } from "./db.js";
 import {
   appState,
@@ -33,27 +34,88 @@ import {
   triggerDownloadTemplate,
   executeResetOpname,
 } from "./actions.js";
+import {
+  getAuthSession,
+  clearAuthSession,
+  authenticateWithSheets,
+} from "./auth.js";
+
+let globalEventsBound = false;
 
 async function bootstrapApp() {
-  mountShellUI();
-  bindEvents();
-
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
 
-  try {
-    await initDatabase();
-    await refreshAppState();
-    // Otomatis tarik data terbaru dari Google Sheets jika Cloud sudah terhubung
-    await pullDataFromCloud(true);
-  } catch (err) {
-    showToast("Gagal memuat database lokal IndexedDB.", "error");
-    console.error(err);
+  if (!globalEventsBound) {
+    bindGlobalDelegatedEvents();
+    globalEventsBound = true;
   }
+
+  const session = getAuthSession();
+  if (!session) {
+    mountLoginPage();
+    return;
+  }
+
+  await mountWorkspacePage();
 }
 
-function mountShellUI() {
+// =========================================================================
+// 1. HALAMAN KHUSUS LOGIN (LAYAR PENUH - HANYA USERNAME & PASSWORD)
+// =========================================================================
+function mountLoginPage() {
+  document.getElementById("modal-root").innerHTML = "";
+  document.getElementById("app").innerHTML = renderLoginView();
+
+  const form = document.getElementById("login-form");
+  const errorAlert = document.getElementById("login-error-alert");
+  const errorText = document.getElementById("login-error-text");
+  const userInput = document.getElementById("login-username");
+  const passInput = document.getElementById("login-password");
+
+  // Sembunyikan alert secara default saat awal render
+  errorAlert.style.display = "none";
+
+  // Hilangkan pesan error otomatis saat petugas mengetik ulang
+  [userInput, passInput].forEach((inp) => {
+    inp.addEventListener("input", () => {
+      errorAlert.style.display = "none";
+    });
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errorAlert.style.display = "none";
+
+    const btn = document.getElementById("btn-submit-login");
+    const origText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Memverifikasi ke Sheets...";
+
+    try {
+      const user = await authenticateWithSheets(
+        userInput.value,
+        passInput.value
+      );
+
+      showToast(`Selamat datang, ${user.name}!`, "success");
+      await mountWorkspacePage();
+    } catch (err) {
+      errorText.textContent = err.message || "Username atau password salah!";
+      errorAlert.style.display = "flex";
+      passInput.value = "";
+      passInput.focus();
+
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  });
+}
+// =========================================================================
+// 2. HALAMAN UTAMA STOCK OPNAME (SETELAH LOGIN)
+// =========================================================================
+async function mountWorkspacePage() {
   document.getElementById("app").innerHTML = `
         ${renderHeader()}
         <main class="container main-content">
@@ -74,11 +136,38 @@ function mountShellUI() {
         ${renderMobileBottomNav("scanner", 0)}
     `;
   document.getElementById("modal-root").innerHTML = renderAllModals();
+
+  bindWorkspaceEvents();
+
+  try {
+    await initDatabase();
+    await refreshAppState();
+    await pullDataFromCloud(true);
+  } catch (err) {
+    showToast("Gagal memuat database lokal IndexedDB.", "error");
+    console.error(err);
+  }
 }
 
-function bindEvents() {
-  // 1. Delegasi Klik Global
+// =========================================================================
+// 3. EVENT DELEGATION GLOBAL (HANYA DI-BIND SEKALI)
+// =========================================================================
+function bindGlobalDelegatedEvents() {
   document.addEventListener("click", async (e) => {
+    // Trigger Logout -> Langsung kembali ke halaman khusus login
+    if (e.target.closest(".btn-logout-trigger")) {
+      e.preventDefault();
+      clearAuthSession();
+      try {
+        stopCameraScanner();
+      } catch (err) {
+        console.warn(err);
+      }
+      showToast("Anda telah keluar dari sesi.", "warning");
+      mountLoginPage();
+      return;
+    }
+
     // Toggle Hamburger Menu Mobile
     if (e.target.closest("#btn-mobile-menu")) {
       document
@@ -87,7 +176,7 @@ function bindEvents() {
       return;
     }
 
-    // Trigger Export Excel (baik dari tombol Desktop maupun menu Hamburger)
+    // Trigger Export Excel
     if (e.target.closest(".btn-export-trigger")) {
       document
         .getElementById("mobile-header-dropdown")
@@ -96,7 +185,6 @@ function bindEvents() {
       return;
     }
 
-    // Tutup dropdown otomatis jika klik di luar menu hamburger
     if (!e.target.closest(".mobile-menu-wrapper")) {
       document
         .getElementById("mobile-header-dropdown")
@@ -105,10 +193,7 @@ function bindEvents() {
 
     if (e.target.closest("#brand-scroll-top")) {
       e.preventDefault();
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth",
-      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
@@ -154,14 +239,11 @@ function bindEvents() {
         );
       document
         .querySelector(".left-stack")
-        .classList.toggle("mobile-tab-hidden", tab !== "scanner");
+        ?.classList.toggle("mobile-tab-hidden", tab !== "scanner");
       document
         .getElementById("panel-asset-list")
-        .classList.toggle("mobile-tab-hidden", tab !== "list");
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth",
-      });
+        ?.classList.toggle("mobile-tab-hidden", tab !== "list");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
@@ -181,8 +263,13 @@ function bindEvents() {
       e.target.classList.add("hidden");
     }
   });
+}
 
-  // 2. Pengaturan Google Sheets Cloud
+// =========================================================================
+// 4. EVENT LISTENER ELEMEN WORKSPACE (DI-BIND SETIAP WORKSPACE DIRENDER)
+// =========================================================================
+function bindWorkspaceEvents() {
+  // Pengaturan Google Sheets Cloud
   document
     .getElementById("cloud-settings-form")
     .addEventListener("submit", async (e) => {
@@ -202,7 +289,7 @@ function bindEvents() {
       disconnectCloud();
     });
 
-  // 3. Kontrol Kamera
+  // Kontrol Kamera
   document.getElementById("btn-start-camera").addEventListener("click", () => {
     startCameraScanner({
       onCodeDetected: handleScannedCode,
@@ -238,7 +325,7 @@ function bindEvents() {
       document.getElementById("scanner-laser").classList.add("hidden");
     });
 
-  // 4. Sinkronisasi Otomatis Kondisi Fisik <-> Lokasi & Catatan (Anti Miss-Click)
+  // Sinkronisasi Otomatis Kondisi Fisik <-> Lokasi & Catatan
   document
     .querySelectorAll('input[name="verify-note-status"]')
     .forEach((radio) => {
@@ -294,7 +381,7 @@ function bindEvents() {
       });
     });
 
-  // 5. Form Submit (Manual Scan, Verifikasi, Tambah Aset)
+  // Form Submit (Manual Scan, Verifikasi, Tambah Aset)
   document
     .getElementById("manual-scan-form")
     .addEventListener("submit", async (e) => {
@@ -324,7 +411,7 @@ function bindEvents() {
       await submitNewAssetForm(e.target);
     });
 
-  // 6. Filter, Pagination Limit, Excel, & Reset
+  // Filter, Pagination Limit, Excel, & Reset
   ["search-input", "filter-status", "filter-condition"].forEach((id) => {
     const eventType = id === "search-input" ? "input" : "change";
     document.getElementById(id).addEventListener(eventType, () => {
@@ -354,4 +441,5 @@ function bindEvents() {
     .getElementById("btn-confirm-reset")
     .addEventListener("click", executeResetOpname);
 }
+
 document.addEventListener("DOMContentLoaded", bootstrapApp);

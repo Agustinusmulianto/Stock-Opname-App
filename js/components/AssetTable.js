@@ -13,7 +13,7 @@ export function renderAssetTableContainer() {
 
             <!-- Bar Pencarian & Filter -->
             <div class="filter-bar">
-                <input type="text" id="search-input" class="input-control" placeholder="Cari kode, nama aset, lokasi, atau PIC...">
+                <input type="text" id="search-input" class="input-control" placeholder="Cari kode, nama aset, SN, lokasi, atau PIC...">
                 <select id="filter-status" class="select-control">
                     <option value="ALL">Semua Status</option>
                     <option value="VERIFIED">Sudah Opname</option>
@@ -33,7 +33,7 @@ export function renderAssetTableContainer() {
                 <table class="asset-table">
                     <thead>
                         <tr>
-                            <th>Kode & Nama Aset</th>
+                            <th>Kode, Nama & SN</th>
                             <th>Lokasi & PIC</th>
                             <th>Status & Catatan</th>
                             <th style="text-align: right;">Aksi</th>
@@ -91,6 +91,10 @@ export function renderAdaptiveAssetItems(paginatedAssets) {
       ? `<span class="badge badge-baru">Baru</span>`
       : "";
     const actionLabel = isVerified ? "Edit" : "Opname";
+    const snDisplay =
+      asset.serialNumber && asset.serialNumber !== "-"
+        ? `SN: ${esc(asset.serialNumber)} • `
+        : "";
 
     // HTML Baris Tabel Desktop
     tableHTML += `
@@ -102,9 +106,9 @@ export function renderAdaptiveAssetItems(paginatedAssets) {
                     <div style="font-weight: 600; margin-top: 0.25rem;">${esc(
                       asset.name
                     )}</div>
-                    <div style="font-size: 0.7rem; color: var(--text-muted);">${esc(
-                      asset.category
-                    )}</div>
+                    <div style="font-size: 0.7rem; color: var(--text-muted); font-family: var(--font-mono);">${snDisplay}<span style="font-family: inherit;">${esc(
+      asset.category
+    )}</span></div>
                 </td>
                 <td>
                     <div style="font-weight: 500;">${esc(
@@ -151,6 +155,14 @@ export function renderAdaptiveAssetItems(paginatedAssets) {
                 </div>
                 <div class="mac-title">${esc(asset.name)}</div>
                 <div class="mac-meta">
+                    ${
+                      snDisplay
+                        ? `<span style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-secondary);">${snDisplay.replace(
+                            " • ",
+                            ""
+                          )}</span>`
+                        : ""
+                    }
                     <span>📍 ${esc(asset.actualLocation)} • 👤 ${esc(
       asset.pic || "-"
     )}</span>

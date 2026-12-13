@@ -13,7 +13,6 @@ export function parseExcelFile(file) {
           type: "array",
         });
         const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-        // Baca sebagai array of objects menggunakan baris pertama sebagai header
         const jsonRows = XLSX.utils.sheet_to_json(firstSheet, {
           defval: "",
         });
@@ -50,7 +49,6 @@ function mapStructuredRowsToAssets(rows) {
   const assets = [];
 
   rows.forEach((row, idx) => {
-    // Normalisasi key header menjadi huruf kecil tanpa spasi berlebih
     const norm = {};
     Object.keys(row).forEach((k) => {
       norm[k.trim().toLowerCase()] = String(row[k] ?? "").trim();
@@ -69,8 +67,14 @@ function mapStructuredRowsToAssets(rows) {
       norm["nama barang"] ||
       "";
 
-    // Lewati jika baris kosong atau merupakan baris header duplikat
     if (!code || !name || code.toLowerCase() === "kode aset") return;
+
+    const serialNumber =
+      norm["serial number"] ||
+      norm["serialnumber"] ||
+      norm["sn"] ||
+      norm["s/n"] ||
+      "-";
 
     const category = norm["kategori"] || norm["category"] || "Lainnya";
     const initialLocation =
@@ -108,6 +112,7 @@ function mapStructuredRowsToAssets(rows) {
       id: `ast-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
       code,
       name,
+      serialNumber: serialNumber || "-",
       category,
       initialLocation,
       actualLocation,
@@ -136,7 +141,6 @@ export function parseRawTextToAssets(rawText) {
     const cols = line.includes("\t") ? line.split("\t") : line.split(",");
     const clean = cols.map((c) => c.trim().replace(/^"|"$/g, ""));
 
-    // Jika kolom pertama berupa angka urut (No) dan kolom kedua adalah kode aset, geser otomatis
     const hasNoCol =
       /^\d+$/.test(clean[0]) && clean.length >= 3 && clean[1].includes(".");
     const offset = hasNoCol ? 1 : 0;
@@ -151,14 +155,19 @@ export function parseRawTextToAssets(rawText) {
     )
       return;
 
-    const category = clean[offset + 2] || "Lainnya";
-    const initialLocation = clean[offset + 3] || "Gudang Utama";
-    const pic = clean[offset + 4] || "-";
+    // Mendukung format 6 kolom (dengan SN) maupun 5 kolom (tanpa SN)
+    const hasSNCol = clean.length - offset >= 6;
+    const serialNumber = hasSNCol ? clean[offset + 2] || "-" : "-";
+    const category = clean[offset + (hasSNCol ? 3 : 2)] || "Lainnya";
+    const initialLocation =
+      clean[offset + (hasSNCol ? 4 : 3)] || "Gudang Utama";
+    const pic = clean[offset + (hasSNCol ? 5 : 4)] || "-";
 
     assets.push({
       id: `ast-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
       code,
       name,
+      serialNumber,
       category,
       initialLocation,
       actualLocation: initialLocation,
@@ -182,6 +191,7 @@ export function exportAssetsToExcel(assets) {
     No: index + 1,
     "Kode Aset": a.code,
     "Nama Aset": a.name,
+    "Serial Number": a.serialNumber || "-",
     Kategori: a.category,
     "Status Opname":
       a.status === "VERIFIED" ? "Sudah Di-opname" : "Belum Di-opname",
@@ -199,45 +209,20 @@ export function exportAssetsToExcel(assets) {
 
   const worksheet = XLSX.utils.json_to_sheet(reportRows);
   worksheet["!cols"] = [
-    {
-      wch: 5,
-    },
-    {
-      wch: 18,
-    },
-    {
-      wch: 30,
-    },
-    {
-      wch: 16,
-    },
-    {
-      wch: 18,
-    },
-    {
-      wch: 15,
-    },
-    {
-      wch: 16,
-    },
-    {
-      wch: 24,
-    },
-    {
-      wch: 24,
-    },
-    {
-      wch: 20,
-    },
-    {
-      wch: 18,
-    },
-    {
-      wch: 26,
-    },
-    {
-      wch: 28,
-    },
+    { wch: 5 },
+    { wch: 18 },
+    { wch: 30 },
+    { wch: 18 },
+    { wch: 16 },
+    { wch: 18 },
+    { wch: 15 },
+    { wch: 16 },
+    { wch: 24 },
+    { wch: 24 },
+    { wch: 20 },
+    { wch: 18 },
+    { wch: 26 },
+    { wch: 28 },
   ];
 
   const workbook = XLSX.utils.book_new();
@@ -255,6 +240,7 @@ export function downloadTemplateExcel() {
       No: 1,
       "Kode Aset": "320.22.11.0121",
       "Nama Aset": "Laptop Lenovo ThinkPad T14",
+      "Serial Number": "PF2X98AB",
       Kategori: "Perangkat IT",
       "Status Opname": "Belum Di-opname",
       "Kondisi Fisik": "-",
@@ -270,6 +256,7 @@ export function downloadTemplateExcel() {
       No: 2,
       "Kode Aset": "320.22.11.0122",
       "Nama Aset": 'Monitor Dell UltraSharp 24"',
+      "Serial Number": "CN089K12",
       Kategori: "Perangkat IT",
       "Status Opname": "Belum Di-opname",
       "Kondisi Fisik": "-",
@@ -285,45 +272,20 @@ export function downloadTemplateExcel() {
 
   const worksheet = XLSX.utils.json_to_sheet(sampleRows);
   worksheet["!cols"] = [
-    {
-      wch: 5,
-    },
-    {
-      wch: 18,
-    },
-    {
-      wch: 30,
-    },
-    {
-      wch: 16,
-    },
-    {
-      wch: 18,
-    },
-    {
-      wch: 15,
-    },
-    {
-      wch: 16,
-    },
-    {
-      wch: 24,
-    },
-    {
-      wch: 24,
-    },
-    {
-      wch: 20,
-    },
-    {
-      wch: 18,
-    },
-    {
-      wch: 26,
-    },
-    {
-      wch: 28,
-    },
+    { wch: 5 },
+    { wch: 18 },
+    { wch: 30 },
+    { wch: 18 },
+    { wch: 16 },
+    { wch: 18 },
+    { wch: 15 },
+    { wch: 16 },
+    { wch: 24 },
+    { wch: 24 },
+    { wch: 20 },
+    { wch: 18 },
+    { wch: 26 },
+    { wch: 28 },
   ];
 
   const workbook = XLSX.utils.book_new();

@@ -1,20 +1,27 @@
 export function renderAllModals() {
   return `
-        <!-- MODAL 1: KONFIRMASI STOCK OPNAME -->
+        <!-- MODAL 1: KONFIRMASI STOCK OPNAME & EDIT IDENTITAS ASET -->
         <div id="modal-verify" class="modal-backdrop hidden">
             <div class="modal-box">
                 <div class="modal-header blue">
-                    <h3>Konfirmasi Stock Opname Aset</h3>
+                    <h3>Konfirmasi & Edit Stock Opname</h3>
                     <button type="button" class="modal-close" data-close-modal="modal-verify">&times;</button>
                 </div>
                 <form id="verify-form" class="modal-body">
                     <div style="background: var(--bg-subtle); padding: 0.85rem; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
                             <span class="code-pill" id="verify-code">320.22.11.0121</span>
                             <span style="font-size: 0.7rem; color: var(--text-secondary);" id="verify-category">Perangkat IT</span>
                         </div>
-                        <h4 style="font-size: 0.95rem; font-weight: 700;" id="verify-name">Laptop Lenovo ThinkPad T14</h4>
-                        <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.2rem;" id="verify-initial-loc">Lokasi Terdaftar: Ruang IT & Pengembangan</p>
+                        <div class="form-group" style="margin-bottom: 0.5rem;">
+                            <label for="verify-edit-name" style="font-size: 0.72rem;">Nama / Merk Aset (Edit jika tidak sesuai) *</label>
+                            <input type="text" id="verify-edit-name" class="input-control" style="font-weight: 600;" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0.4rem;">
+                            <label for="verify-edit-sn" style="font-size: 0.72rem;">Serial Number (SN)</label>
+                            <input type="text" id="verify-edit-sn" class="input-control font-mono" placeholder="Masukkan / perbaiki Serial Number...">
+                        </div>
+                        <p style="font-size: 0.73rem; color: var(--text-secondary); margin-top: 0.25rem;" id="verify-initial-loc">Lokasi Terdaftar: -</p>
                     </div>
 
                     <div class="form-group">
@@ -36,8 +43,6 @@ export function renderAllModals() {
                         </div>
                     </div>
 
-                    <!-- Di dalam MODAL 1 (modal-verify) -->
-                    <!-- Di dalam MODAL 1 (modal-verify) -->
                     <div class="form-row-2">
                         <div class="form-group">
                             <label for="verify-actual-location">Lokasi Aktual *</label>
@@ -51,7 +56,7 @@ export function renderAllModals() {
 
                     <div class="form-group">
                         <label for="verify-notes">Keterangan Tambahan (Opsional)</label>
-                        <input type="text" id="verify-notes" class="input-control" placeholder="Misal: Tersimpan di dus gudang / Charger lengkap">
+                        <input type="text" id="verify-notes" class="input-control" placeholder="Misal: SN lama salah di master / Charger lengkap">
                     </div>
 
                     <div class="modal-footer">
@@ -70,9 +75,15 @@ export function renderAllModals() {
                     <button type="button" class="modal-close" data-close-modal="modal-add-asset">&times;</button>
                 </div>
                 <form id="add-asset-form" class="modal-body">
-                    <div class="form-group">
-                        <label for="new-code">Kode Barcode / QR Aset *</label>
-                        <input type="text" id="new-code" class="input-control font-mono" placeholder="Contoh: 320.22.11.0126" required>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="new-code">Kode Barcode / QR Aset *</label>
+                            <input type="text" id="new-code" class="input-control font-mono" placeholder="Contoh: 320.22.11.0126" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="new-sn">Serial Number (SN)</label>
+                            <input type="text" id="new-sn" class="input-control font-mono" placeholder="Opsional">
+                        </div>
                     </div>
                     <div class="form-group">
                         <label for="new-name">Nama / Merk Aset *</label>
@@ -112,8 +123,8 @@ export function renderAllModals() {
                             <input type="text" id="new-location" class="input-control" placeholder="Contoh: Ruang Keuangan" required>
                         </div>
                         <div class="form-group">
-                            <label for="new-pic">PIC / Pengguna</label>
-                            <input type="text" id="new-pic" class="input-control" placeholder="Nama PIC">
+                            <label for="new-pic">PIC / Pengguna *</label>
+                            <input type="text" id="new-pic" class="input-control" placeholder="Nama PIC" required>
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -135,7 +146,7 @@ export function renderAllModals() {
                     <div style="background: var(--primary-soft); border: 1px solid var(--primary-border); padding: 0.75rem; border-radius: var(--radius-md); font-size: 0.75rem; color: #1e3a8a;">
                         <p style="font-weight: 700; margin-bottom: 0.35rem;">Format Kolom Header yang Didukung:</p>
                         <code style="display: block; background: #fff; padding: 0.45rem; border-radius: 0.375rem; font-family: var(--font-mono); color: var(--text-primary);">
-                            No | Kode Aset | Nama Aset | Kategori | Status Opname | Kondisi Fisik | Catatan | Lokasi Terdaftar | Lokasi Aktual | PIC / Pengguna | Waktu Verifikasi | Keterangan Asal | Keterangan Tambahan
+                            No | Kode Aset | Nama Aset | Serial Number | Kategori | Status Opname | Kondisi Fisik | Catatan | Lokasi Terdaftar | Lokasi Aktual | PIC / Pengguna | Waktu Verifikasi | Keterangan Asal | Keterangan Tambahan
                         </code>
                         <div style="margin-top: 0.5rem;">
                             <button type="button" id="btn-download-template" class="btn btn-outline-primary">
@@ -149,7 +160,7 @@ export function renderAllModals() {
                     </div>
                     <div class="form-group">
                         <label for="csv-text-input">Atau Paste Data Teks (Dipisah Koma / Tab dari Excel):</label>
-                        <textarea id="csv-text-input" rows="4" class="textarea-control font-mono" placeholder="320.22.11.0130,Laptop Dell Latitude,Perangkat IT,Ruang HRD,Siti Aminah"></textarea>
+                        <textarea id="csv-text-input" rows="4" class="textarea-control font-mono" placeholder="320.22.11.0130,Laptop Dell Latitude,SN123456,Perangkat IT,Ruang HRD,Siti Aminah"></textarea>
                     </div>
                     <div class="modal-footer" style="justify-content: space-between; align-items: center;">
                         <label style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; cursor: pointer;">

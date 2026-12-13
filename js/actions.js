@@ -28,6 +28,7 @@ import {
   closeModal,
   showToast,
 } from "./state.js";
+import { getAuthSession } from "./auth.js";
 
 function getClock() {
   return new Date().toLocaleTimeString("id-ID", {
@@ -161,6 +162,7 @@ export async function handleScannedCode(rawCode) {
     document.getElementById("add-modal-title").textContent =
       "Temuan Aset Tak Terdaftar";
     document.getElementById("new-code").value = code;
+    document.getElementById("new-sn").value = "";
     document.getElementById("new-name").value = "";
     document.getElementById("new-location").value = "";
     document.getElementById("new-pic").value = "";
@@ -175,7 +177,12 @@ export function openVerifyModal(asset) {
 
   document.getElementById("verify-code").textContent = asset.code;
   document.getElementById("verify-category").textContent = asset.category;
-  document.getElementById("verify-name").textContent = asset.name;
+
+  // Isi input edit Nama & Serial Number
+  document.getElementById("verify-edit-name").value = asset.name || "";
+  document.getElementById("verify-edit-sn").value =
+    asset.serialNumber && asset.serialNumber !== "-" ? asset.serialNumber : "";
+
   document.getElementById(
     "verify-initial-loc"
   ).textContent = `Lokasi Terdaftar: ${asset.initialLocation}`;
@@ -220,10 +227,17 @@ export async function submitVerificationForm(form) {
   const asset = appState.assets.find((a) => a.id === form.dataset.assetId);
   if (!asset) return;
 
+  const editedName = document.getElementById("verify-edit-name").value.trim();
+  const editedSN = document.getElementById("verify-edit-sn").value.trim();
   const rawLoc =
     document.getElementById("verify-actual-location").value.trim() ||
     asset.initialLocation;
   const rawPic = document.getElementById("verify-pic").value.trim();
+
+  if (!editedName) {
+    showToast("Nama aset tidak boleh kosong!", "warning");
+    return;
+  }
 
   if (!rawPic) {
     showToast("Nama PIC / Pengguna wajib diisi!", "warning");
@@ -239,6 +253,11 @@ export async function submitVerificationForm(form) {
 
   const condition = condEl ? condEl.value : "Baik";
   const noteStatus = noteEl ? noteEl.value : "In Use";
+  const currentUser = getAuthSession();
+
+  // Simpan perubahan Nama & Serial Number jika diedit
+  asset.name = editedName;
+  asset.serialNumber = editedSN || "-";
 
   asset.status = "VERIFIED";
   asset.condition = condition;
@@ -247,6 +266,7 @@ export async function submitVerificationForm(form) {
   asset.pic = toTitleCase(rawPic);
   asset.notes = document.getElementById("verify-notes").value.trim();
   asset.scannedAt = getTimestamp();
+  asset.auditor = currentUser ? currentUser.name : asset.auditor || "-";
 
   await saveAsset(asset);
   await addScanLog({
@@ -259,11 +279,12 @@ export async function submitVerificationForm(form) {
   pushAssetInBackground(asset);
 
   closeModal("modal-verify");
-  showToast(`Opname tersimpan: ${asset.name} (${noteStatus})`, "success");
+  showToast(`Opname & perubahan tersimpan: ${asset.name}`, "success");
 }
 
 export async function submitNewAssetForm(form) {
   const code = document.getElementById("new-code").value.trim();
+  const serialNumber = document.getElementById("new-sn").value.trim() || "-";
   const name = document.getElementById("new-name").value.trim();
   const category = document.getElementById("new-category").value;
   const condition = document.getElementById("new-condition").value;
@@ -274,6 +295,7 @@ export async function submitNewAssetForm(form) {
   const isUnregistered = form.dataset.unregistered === "true";
   const location = toTitleCase(document.getElementById("new-location").value);
   const pic = toTitleCase(document.getElementById("new-pic").value);
+  const currentUser = getAuthSession();
 
   if (!pic) {
     showToast("Nama PIC / Pengguna wajib diisi!", "warning");
@@ -290,6 +312,7 @@ export async function submitNewAssetForm(form) {
   const newAsset = {
     id: `ast-${Date.now()}`,
     code,
+    serialNumber,
     name,
     category,
     initialLocation: isUnregistered
@@ -302,6 +325,7 @@ export async function submitNewAssetForm(form) {
     noteStatus,
     notes: isUnregistered ? "Ditemukan saat stock opname" : "",
     scannedAt: getTimestamp(),
+    auditor: currentUser ? currentUser.name : "-",
     isUnregistered,
   };
 
@@ -365,6 +389,7 @@ export async function processImportAssets() {
       )
     ) {
       item.noteStatus = item.noteStatus || "-";
+      item.serialNumber = item.serialNumber || "-";
       await saveAsset(item);
       appState.assets.push(item);
       newlyAdded.push(item);
